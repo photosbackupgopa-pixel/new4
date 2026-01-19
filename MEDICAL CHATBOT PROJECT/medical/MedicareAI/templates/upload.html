@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicare AI - Analyze Prescription</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+
+<body class="gradient-bg">
+    <header>
+        <a href="/" class="logo">Medicare AI</a>
+        <nav>
+            <a href="{{ url_for('chat') }}">Health Chat</a>
+            <a href="{{ url_for('upload_page') }}" style="color: var(--primary-color)">Analyze Prescription</a>
+            <a href="{{ url_for('bmi_calculator') }}">BMI Calculator</a>
+            <a href="{{ url_for('diet_plan') }}">Diet Plan</a>
+            <a href="{{ url_for('profile') }}" class="icon-btn" title="Profile"><i class="fas fa-user"></i></a>
+            <a href="{{ url_for('logout') }}" class="icon-btn" title="Logout"><i class="fas fa-sign-out-alt"></i></a>
+        </nav>
+    </header>
+
+    <div class="main-wrapper">
+        <div class="container">
+            <div style="text-align: center; margin-bottom: 40px;">
+                <h1 class="premium-header" style="font-size: 2.5rem; margin-bottom: 10px;">Prescription Safety AI</h1>
+                <p style="color: #64748b; font-size: 1.1rem; max-width: 600px; margin: 0 auto;">
+                    Upload your digital PDF or a clear photo of your handwritten prescription for a comprehensive safety
+                    analysis.
+                </p>
+            </div>
+
+            <div class="glass-card" style="padding: 40px;">
+                <div id="dropZone" class="drop-zone" onclick="document.getElementById('fileInput').click()">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h3 style="margin-bottom: 8px;">Drag & Drop Prescription</h3>
+                    <p style="color: #94a3b8;">or click to browse from your device</p>
+                    <p style="font-size: 0.8rem; margin-top: 15px; color: #cbd5e1;">Supports PDF, JPG, PNG</p>
+                    <input type="file" id="fileInput" accept=".pdf,.jpg,.jpeg,.png" style="display:none;"
+                        onchange="handleFileSelect(this)">
+                </div>
+
+                <div id="filePreview" style="display: none; margin-top: 30px; animation: slideUp 0.3s ease;">
+                    <div
+                        style="display: flex; align-items: center; gap: 15px; background: #f8fafc; padding: 15px; border-radius: 12px; border: 1px solid #e2e8f0;">
+                        <i id="fileIcon" class="fas fa-file-pdf"
+                            style="font-size: 1.5rem; color: var(--primary-color);"></i>
+                        <div style="flex: 1;">
+                            <p id="fileName" style="font-weight: 600; margin: 0;"></p>
+                            <p id="fileSize" style="font-size: 0.8rem; color: #94a3b8; margin: 0;"></p>
+                        </div>
+                        <button class="btn-premium" onclick="uploadFile()" id="analyzeBtn"
+                            style="width: auto; padding: 10px 20px;">
+                            Analyze Now
+                        </button>
+                        <button class="icon-btn" onclick="resetFile()" style="color: var(--accent-red);"><i
+                                class="fas fa-times"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-area glass-card" id="resultArea" style="margin-top: 40px; padding: 40px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                    <h2 style="margin: 0; font-weight: 800;">Analysis Results</h2>
+                    <div id="actionIcons" style="display: none; display: flex; gap: 10px;">
+                        <button class="icon-btn" onclick="downloadAnalysis()" title="Download PDF"><i
+                                class="fas fa-download"></i></button>
+                        <button class="icon-btn" onclick="emailAnalysis()" title="Email PDF"><i
+                                class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+
+                <div id="loading" class="loader-container" style="display:none;">
+                    <div class="pulse-loader"></div>
+                    <h4>AI is interpreting your prescription...</h4>
+                    <p style="color: #94a3b8;">Cross-referencing with safety guidelines</p>
+                </div>
+
+                <div id="analysisContent"></div>
+
+                <div id="analysisDashboard" class="analysis-dashboard" style="display: none;">
+                    <!-- Structured content will be injected here if needed, 
+                         otherwise we keep the markdown style but with premium formatting -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        #analysisContent h3,
+        #analysisContent h4 {
+            color: var(--primary-color);
+            margin-top: 25px;
+        }
+
+        #analysisContent ul {
+            padding-left: 20px;
+        }
+
+        #analysisContent li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        #analysisContent strong {
+            color: var(--text-color);
+        }
+
+        #analysisContent blockquote {
+            background: #f1f5f9;
+            border-left: 4px solid var(--primary-color);
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 12px 12px 0;
+            font-style: italic;
+        }
+    </style>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+
+        // Drag and Drop handlers
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.add('drag-over'), false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.remove('drag-over'), false);
+        });
+
+        dropZone.addEventListener('drop', handleDrop, false);
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            handleFileSelect({ files });
+        }
+
+        function handleFileSelect(input) {
+            const file = input.files[0];
+            if (file) {
+                document.getElementById('fileName').innerText = file.name;
+                document.getElementById('fileSize').innerText = (file.size / 1024).toFixed(1) + " KB";
+
+                const icon = document.getElementById('fileIcon');
+                if (file.type.includes('image')) {
+                    icon.className = 'fas fa-file-image';
+                } else {
+                    icon.className = 'fas fa-file-pdf';
+                }
+
+                document.getElementById('filePreview').style.display = 'block';
+                dropZone.style.display = 'none';
+            }
+        }
+
+        function resetFile() {
+            document.getElementById('fileInput').value = '';
+            document.getElementById('filePreview').style.display = 'none';
+            dropZone.style.display = 'block';
+            document.getElementById('resultArea').style.display = 'none';
+        }
+
+        async function uploadFile() {
+            const input = document.getElementById('fileInput');
+            const file = input.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            document.getElementById('resultArea').style.display = 'block';
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('analysisContent').innerHTML = '';
+            document.getElementById('actionIcons').style.display = 'none';
+
+            // Scroll to results
+            window.scrollTo({
+                top: document.getElementById('resultArea').offsetTop - 20,
+                behavior: 'smooth'
+            });
+
+            try {
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                document.getElementById('loading').style.display = 'none';
+
+                if (data.error) {
+                    document.getElementById('analysisContent').innerHTML = `
+                        <div class="analysis-card" style="border-left: 4px solid var(--accent-red);">
+                            <h4 style="color: var(--accent-red)"><i class="fas fa-exclamation-circle"></i> Error</h4>
+                            <p>${data.error}</p>
+                        </div>
+                    `;
+                } else {
+                    // Use marked to parse, then add some spacing
+                    document.getElementById('analysisContent').innerHTML = marked.parse(data.analysis);
+                    document.getElementById('actionIcons').style.display = 'flex';
+                    window.currentAnalysis = data.analysis;
+
+                    if (data.is_simulation) {
+                        const note = document.createElement('div');
+                        note.className = 'status-badge status-warning';
+                        note.style.marginBottom = '20px';
+                        note.innerHTML = '<i class="fas fa-info-circle"></i> Handwriting Simulation Mode';
+                        document.getElementById('analysisContent').prepend(note);
+                    }
+                }
+
+            } catch (error) {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('analysisContent').innerHTML = "Error connectig to server.";
+            }
+        }
+
+        async function downloadAnalysis() {
+            const response = await fetch('/download_report', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ content: window.currentAnalysis })
+            });
+
+            if (response.ok) {
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = "Prescription_Analysis.pdf";
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            }
+        }
+
+        async function emailAnalysis() {
+            const response = await fetch('/api/send_report_email', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ content: window.currentAnalysis })
+            });
+            const data = await response.json();
+            if (data.success) {
+                alert("The report has been sent securely to your registered email!");
+            } else {
+                alert("Failed to send email: " + data.error);
+            }
+        }
+    </script>
+</body>
+
+</html>

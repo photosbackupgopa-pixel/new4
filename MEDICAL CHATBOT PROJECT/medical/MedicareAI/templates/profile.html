@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Medicare AI - Profile</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body class="gradient-bg">
+    <header>
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <a href="/" class="logo">Medicare AI</a>
+        </div>
+        <nav>
+            <a href="{{ url_for('chat') }}">Health Chat</a>
+            <a href="{{ url_for('upload_page') }}">Prescription AI</a>
+            <a href="{{ url_for('bmi_calculator') }}">BMI Calculator</a>
+            <a href="{{ url_for('diet_plan') }}">Diet Plan</a>
+            <a href="{{ url_for('profile') }}" class="icon-btn active" title="Profile"><i class="fas fa-user"></i></a>
+            <a href="{{ url_for('logout') }}" class="icon-btn" title="Logout"><i class="fas fa-sign-out-alt"></i></a>
+        </nav>
+    </header>
+
+    <div class="main-wrapper">
+        <div class="container">
+            <div style="margin-bottom: 30px; text-align: center;">
+                <h1 class="premium-header" style="font-size: 2.5rem; margin-bottom: 10px;">Personal Details</h1>
+                <p style="color: #64748b; font-size: 1.1rem;">Manage your account information and security.</p>
+            </div>
+
+            <div class="glass-card auth-form"
+                style="max-width: 600px; margin: 0 auto; text-align: left; padding: 40px;">
+                <p style="margin-bottom: 30px; color: #64748b; line-height: 1.6;">
+                    Updating your username or email requires OTP verification for security purposes.
+                </p>
+
+                <div style="margin-bottom: 25px;">
+                    <label style="display: block; font-weight: 600; margin-bottom: 8px; color: var(--text-color);">User
+                        Name</label>
+                    <input type="text" id="username" value="{{ user.username }}" style="margin-bottom: 0;">
+                </div>
+
+                <div style="margin-bottom: 30px;">
+                    <label style="display: block; font-weight: 600; margin-bottom: 8px; color: var(--text-color);">Email
+                        Address</label>
+                    <input type="email" id="email" value="{{ user.email }}" style="margin-bottom: 0;">
+                </div>
+
+                <button onclick="requestUpdate()" id="updateBtn" class="btn-premium" style="width: 100%;">
+                    Request Update
+                </button>
+
+                <div id="otpBox" class="otp-container"
+                    style="display: none; margin-top: 25px; animation: slideUp 0.3s ease;">
+                    <div
+                        style="background: rgba(37, 99, 235, 0.05); padding: 20px; border-radius: 16px; border: 1px solid rgba(37, 99, 235, 0.1);">
+                        <p style="font-weight: 600; margin-bottom: 12px; color: var(--primary-color);">Enter the 6-digit
+                            OTP sent to your email:</p>
+                        <input type="text" id="otp" placeholder="000000" maxlength="6"
+                            style="text-align: center; font-size: 1.5rem; letter-spacing: 5px; margin-bottom: 15px;">
+                        <button onclick="verifyAndSave()" class="btn-premium"
+                            style="width: 100%; background: var(--primary-color);">
+                            Verify & Save Changes
+                        </button>
+                    </div>
+                </div>
+
+                <div id="deletionSection" style="margin-top: 40px; padding-top: 30px; border-top: 1px solid #e2e8f0;">
+                    <h3 style="color: #ef4444; font-size: 1.1rem; margin-bottom: 10px;">Danger Zone</h3>
+                    <p style="font-size: 0.9rem; color: #64748b; margin-bottom: 20px;">Deleting your account will remove
+                        all your data and chat history. This cannot be undone.</p>
+                    <button onclick="requestDeletion()" id="deleteBtn"
+                        style="background: transparent; color: #ef4444; border: 1.5px solid #ef4444; padding: 10px 20px; border-radius: 12px; font-weight: 600; cursor: pointer; width: 100%; transition: all 0.2s;">
+                        Delete My Account
+                    </button>
+                </div>
+
+                <div id="deleteOtpBox" style="display: none; margin-top: 25px; animation: slideUp 0.3s ease;">
+                    <div
+                        style="background: rgba(239, 68, 68, 0.05); padding: 20px; border-radius: 16px; border: 1px solid rgba(239, 68, 68, 0.1);">
+                        <p style="color: #ef4444; font-weight: 700; margin-bottom: 8px;">Final Confirmation</p>
+                        <p style="font-size: 0.9rem; margin-bottom: 15px;">Enter the OTP sent to your email to confirm
+                            deletion:</p>
+                        <input type="text" id="deleteOtp" placeholder="000000" maxlength="6"
+                            style="text-align: center; font-size: 1.5rem; letter-spacing: 5px; margin-bottom: 15px; border-color: #ef4444;">
+                        <div style="display: flex; gap: 10px;">
+                            <button onclick="verifyAndDelete()" class="btn-premium"
+                                style="flex: 2; background: #ef4444;">Confirm Deletion</button>
+                            <button onclick="cancelDeletion()"
+                                style="flex: 1; background: #64748b; color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: 600;">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="message" style="margin-top: 20px; text-align: center; font-weight: 600; min-height: 24px;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        #deleteBtn:hover {
+            background: #ef4444 !important;
+            color: white !important;
+        }
+
+        .otp-container input:focus {
+            background: white !important;
+            border-color: var(--primary-color) !important;
+        }
+    </style>
+
+    <script>
+        async function requestUpdate() {
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+
+            const response = await fetch('/api/send_otp_update', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, email })
+            });
+            const data = await response.json();
+
+            if (data.success) {
+                document.getElementById('otpBox').style.display = 'block';
+                document.getElementById('updateBtn').style.display = 'none';
+                document.getElementById('deleteBtn').style.display = 'none';
+                document.getElementById('message').innerText = "OTP sent to your email.";
+                document.getElementById('message').style.color = "green";
+            } else {
+                document.getElementById('message').innerText = data.error;
+                document.getElementById('message').style.color = "red";
+            }
+        }
+
+        async function verifyAndSave() {
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+            const otp = document.getElementById('otp').value;
+
+            const response = await fetch('/api/verify_otp_update', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, email, otp })
+            });
+            const data = await response.json();
+
+            if (data.success) {
+                document.getElementById('message').innerText = "Details updated successfully!";
+                document.getElementById('message').style.color = "green";
+                document.getElementById('otpBox').style.display = 'none';
+                document.getElementById('updateBtn').style.display = 'block';
+                document.getElementById('deleteBtn').style.display = 'block';
+                setTimeout(() => location.reload(), 2000);
+            } else {
+                document.getElementById('message').innerText = data.error;
+                document.getElementById('message').style.color = "red";
+            }
+        }
+
+        async function requestDeletion() {
+            if (!confirm("Are you sure you want to delete your account? This action cannot be undone.")) return;
+
+            const response = await fetch('/api/send_otp_delete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            });
+            const data = await response.json();
+
+            if (data.success) {
+                document.getElementById('deleteOtpBox').style.display = 'block';
+                document.getElementById('updateBtn').style.display = 'none';
+                document.getElementById('deleteBtn').style.display = 'none';
+                document.getElementById('message').innerText = "Deletion OTP sent to your email.";
+                document.getElementById('message').style.color = "orange";
+            } else {
+                document.getElementById('message').innerText = data.error;
+                document.getElementById('message').style.color = "red";
+            }
+        }
+
+        async function verifyAndDelete() {
+            const otp = document.getElementById('deleteOtp').value;
+            const response = await fetch('/api/verify_delete_account', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ otp })
+            });
+            const data = await response.json();
+
+            if (data.success) {
+                document.getElementById('message').innerText = "Account deleted successfully. Redirecting...";
+                document.getElementById('message').style.color = "green";
+                setTimeout(() => window.location.href = "/", 2000);
+            } else {
+                document.getElementById('message').innerText = data.error;
+                document.getElementById('message').style.color = "red";
+            }
+        }
+
+        function cancelDeletion() {
+            document.getElementById('deleteOtpBox').style.display = 'none';
+            document.getElementById('updateBtn').style.display = 'block';
+            document.getElementById('deleteBtn').style.display = 'block';
+            document.getElementById('message').innerText = "";
+        }
+    </script>
+</body>
+
+</html>

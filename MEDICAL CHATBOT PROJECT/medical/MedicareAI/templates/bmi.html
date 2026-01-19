@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMI Calculator - Medicare AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .calculator-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: stretch;
+            /* Ensures equal height */
+        }
+
+        .gender-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .gender-option {
+            flex: 1;
+            padding: 15px;
+            border-radius: 16px;
+            border: 2px solid #f1f5f9;
+            background: white;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .gender-option i {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .gender-option.active {
+            border-color: var(--primary-color);
+            background: rgba(37, 99, 235, 0.05);
+            color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+        }
+
+        .premium-input-group {
+            margin-bottom: 25px;
+        }
+
+        .premium-input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--text-color);
+        }
+
+        .premium-input-group input {
+            width: 100% !important;
+            padding: 14px 20px !important;
+            border-radius: 12px !important;
+            border: 2px solid #f1f5f9 !important;
+            font-size: 1rem !important;
+            transition: all 0.2s ease !important;
+            box-sizing: border-box !important;
+        }
+
+        .premium-input-group input:focus {
+            border-color: var(--primary-color) !important;
+            outline: none !important;
+            background: white !important;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1) !important;
+        }
+
+        .bmi-scale {
+            height: 14px;
+            border-radius: 7px;
+            background: linear-gradient(to right, #60a5fa, #34d399, #fbbf24, #ef4444);
+            margin: 40px 0 15px;
+            position: relative;
+        }
+
+        .bmi-marker {
+            position: absolute;
+            top: -12px;
+            width: 5px;
+            height: 38px;
+            background: #1e293b;
+            border-radius: 3px;
+            transform: translateX(-50%);
+            transition: left 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .result-card-inner {
+            text-align: center;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        @media (max-width: 992px) {
+            .calculator-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body class="gradient-bg">
+    <header>
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <a href="/" class="logo">Medicare AI</a>
+        </div>
+        <nav>
+            <a href="{{ url_for('chat') }}">Health Chat</a>
+            <a href="{{ url_for('upload_page') }}">Prescription AI</a>
+            <a href="{{ url_for('bmi_calculator') }}" class="active">BMI Calculator</a>
+            <a href="{{ url_for('diet_plan') }}">Diet Plan</a>
+            <a href="{{ url_for('profile') }}" class="icon-btn" title="Profile"><i class="fas fa-user"></i></a>
+            <a href="{{ url_for('logout') }}" class="icon-btn" title="Logout"><i class="fas fa-sign-out-alt"></i></a>
+        </nav>
+    </header>
+
+    <div class="main-wrapper">
+        <div class="container">
+            <div style="text-align: center; margin-bottom: 50px;">
+                <h1 class="premium-header" style="font-size: 2.8rem; margin-bottom: 12px;">BMI Calculator</h1>
+                <p style="color: #64748b; font-size: 1.15rem; max-width: 600px; margin: 0 auto;">
+                    Track your health journey with our precision BMI tool and instant insights.
+                </p>
+            </div>
+
+            <div class="calculator-grid">
+                <!-- Calculator Form -->
+                <div class="glass-card" style="padding: 40px; display: flex; flex-direction: column;">
+                    <div style="margin-bottom: 30px;">
+                        <label
+                            style="display: block; font-weight: 600; margin-bottom: 15px; color: var(--text-color);">Select
+                            Gender</label>
+                        <div class="gender-selector">
+                            <div class="gender-option active" onclick="setGender('male')">
+                                <i class="fas fa-mars"></i>
+                                <span>Male</span>
+                            </div>
+                            <div class="gender-option" onclick="setGender('female')">
+                                <i class="fas fa-venus"></i>
+                                <span>Female</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="premium-input-group">
+                        <label>Weight (kg)</label>
+                        <input type="number" id="weight" placeholder="Enter weight in kilograms" min="20" max="300"
+                            oninput="liveUpdate()">
+                    </div>
+
+                    <div class="premium-input-group">
+                        <label>Height (cm)</label>
+                        <input type="number" id="height" placeholder="Enter height in centimeters" min="50" max="250"
+                            oninput="liveUpdate()">
+                    </div>
+
+                    <button class="btn-premium" onclick="calculateBMI()"
+                        style="width: 100%; margin-top: auto; padding: 18px;">Calculate My BMI</button>
+                </div>
+
+                <!-- Result Display -->
+                <div class="glass-card" style="padding: 40px;">
+                    <div id="welcomeResult"
+                        style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+                        <i class="fas fa-calculator" style="font-size: 4rem; color: #e2e8f0; margin-bottom: 20px;"></i>
+                        <h3 style="color: #94a3b8;">Awaiting Inputs</h3>
+                        <p style="color: #94a3b8;">Enter your details to see your health analysis here.</p>
+                    </div>
+
+                    <div id="actualResult" style="display: none; height: 100%;" class="animation-fade-in">
+                        <div class="result-card-inner">
+                            <h3 style="color: #64748b; margin-bottom: 5px;">Your BMI Score</h3>
+                            <div id="bmiValue"
+                                style="font-size: 5rem; font-weight: 900; color: var(--primary-color); line-height: 1;">
+                                0.0</div>
+                            <div id="bmiStatus" style="font-size: 1.6rem; font-weight: 800; margin-top: 15px;">Normal
+                                Weight</div>
+
+                            <div class="bmi-scale">
+                                <div id="marker" class="bmi-marker" style="left: 0%;"></div>
+                            </div>
+                            <div
+                                style="display: flex; justify-content: space-between; font-size: 0.85rem; color: #94a3b8; font-weight: 600;">
+                                <span>15.0</span>
+                                <span>18.5</span>
+                                <span>25.0</span>
+                                <span>30.0</span>
+                                <span>40.0</span>
+                            </div>
+
+                            <div id="recommendation"
+                                style="margin-top: 45px; padding: 25px; border-radius: 20px; background: rgba(37, 99, 235, 0.03); border: 1px solid rgba(37, 99, 235, 0.08); text-align: left;">
+                                <h4
+                                    style="margin-bottom: 12px; display: flex; align-items: center; gap: 12px; color: var(--text-color);">
+                                    <i class="fas fa-shield-heart" style="color: var(--primary-color);"></i>
+                                    Expert Health Insight
+                                </h4>
+                                <p id="recText" style="color: #475569; line-height: 1.7; font-size: 1rem;">
+                                    Great job! You are in a healthy weight range.
+                                </p>
+                            </div>
+
+                            <button id="dietPlanBtn" class="btn-premium" onclick="goToDietPlan()"
+                                style="width: 100%; margin-top: 25px; padding: 16px; display: flex; align-items: center; justify-content: center; gap: 10px;">
+                                <i class="fas fa-utensils"></i>
+                                Get Personalized Diet Plan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentGender = 'male';
+        let currentGoal = '';
+
+        function setGender(gender) {
+            currentGender = gender;
+            document.querySelectorAll('.gender-option').forEach(opt => opt.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            liveUpdate();
+        }
+
+        function liveUpdate() {
+            const weight = parseFloat(document.getElementById('weight').value);
+            const height = parseFloat(document.getElementById('height').value);
+            if (weight > 0 && height > 0) {
+                calculateBMI();
+            } else {
+                document.getElementById('welcomeResult').style.display = 'flex';
+                document.getElementById('actualResult').style.display = 'none';
+            }
+        }
+
+        function calculateBMI() {
+            const weight = parseFloat(document.getElementById('weight').value);
+            const height = parseFloat(document.getElementById('height').value);
+
+            if (weight > 20 && height > 50) {
+                document.getElementById('welcomeResult').style.display = 'none';
+                document.getElementById('actualResult').style.display = 'block';
+
+                const bmi = (weight / ((height / 100) ** 2)).toFixed(1);
+                document.getElementById('bmiValue').innerText = bmi;
+
+                let status = "";
+                let color = "";
+                let rec = "";
+                let markerPos = 0;
+
+                // Marker position logic (mapping 15-40 to 0-100%)
+                markerPos = Math.min(Math.max(((bmi - 15) / (40 - 15)) * 100, 0), 100);
+                document.getElementById('marker').style.left = markerPos + "%";
+
+                if (bmi < 18.5) {
+                    status = "Underweight";
+                    color = "#60a5fa";
+                    rec = "Your weight is below the healthy range. It's important to focus on nutrient-dense foods and perhaps consult a nutritionist to help you gain weight healthy through balanced meals and strength building.";
+                    currentGoal = "Weight gain";
+                } else if (bmi >= 18.5 && bmi < 25) {
+                    status = "Normal Weight";
+                    color = "#10b981";
+                    rec = "Excellent! You are within the healthy weight range for your height. Staying active and maintaining your current balanced diet will help you keep this status and ensure long-term wellness.";
+                    currentGoal = "Muscle gain";
+                } else if (bmi >= 25 && bmi < 30) {
+                    status = "Overweight";
+                    color = "#f59e0b";
+                    rec = "You're slightly above the ideal weight range. Focusing on portion control and increasing your daily physical activity—even just a 30-minute brisk walk—can significantly improve your health markers.";
+                    currentGoal = "Weight loss";
+                } else {
+                    status = "Obese";
+                    color = "#ef4444";
+                    rec = "Weight reduction is strongly recommended to lower the risk of chronic conditions like heart disease and diabetes. We suggest consulting with a healthcare provider for a sustainable, personalized weight management plan.";
+                    currentGoal = "Weight loss";
+                }
+
+                const statusEl = document.getElementById('bmiStatus');
+                const valueEl = document.getElementById('bmiValue');
+
+                statusEl.innerText = status;
+                statusEl.style.color = color;
+                valueEl.style.color = color;
+                document.getElementById('recText').innerText = rec;
+            }
+        }
+
+        function goToDietPlan() {
+            const weight = document.getElementById('weight').value;
+            const height = document.getElementById('height').value;
+
+            // Store data in sessionStorage to pass to diet page
+            sessionStorage.setItem('bmi_weight', weight);
+            sessionStorage.setItem('bmi_height', height);
+            sessionStorage.setItem('bmi_goal', currentGoal);
+
+            // Navigate to diet plan page
+            window.location.href = "{{ url_for('diet_plan') }}";
+        }
+    </script>
+</body>
+
+</html>

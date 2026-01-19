@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Medicare AI - Verify OTP</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+</head>
+
+<body class="gradient-bg">
+    <header>
+        <a href="/" class="logo">Medicare AI</a>
+    </header>
+
+    <div class="main-wrapper">
+        <div class="container" style="display: flex; align-items: center; justify-content: center;">
+            <div class="auth-form glass-card">
+                <div style="margin-bottom: 30px;">
+                    <i class="fas fa-envelope-open-text"
+                        style="font-size: 2.5rem; color: var(--primary-color); margin-bottom: 15px;"></i>
+                    <h2 class="premium-header">Verify Identity</h2>
+                    <p style="color: #64748b;">We've sent a 6-digit security code to<br><strong
+                            style="color: var(--text-color);">{{ email }}</strong></p>
+                </div>
+
+                {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                <div
+                    style="background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 12px; margin-bottom: 20px; font-size: 0.9rem;">
+                    <i class="fas fa-exclamation-circle"></i> {{ messages[0] }}
+                </div>
+                {% endif %}
+                {% endwith %}
+
+                <form method="POST">
+                    <input type="text" name="otp" placeholder="Enter 6-digit code" required pattern="[0-9]{6}"
+                        title="Please enter the 6 digit code sent to your email">
+
+                    {% if mode == 'register' %}
+                    <hr>
+                    <div style="text-align: left; margin-bottom: 15px;">
+                        <p
+                            style="font-weight: 700; font-size: 0.9rem; color: var(--text-color); margin-bottom: 15px; text-align: center;">
+                            Set Up Your Profile</p>
+                        <input type="text" name="username" placeholder="Choose a unique username" required>
+                        <input type="password" name="password" placeholder="Create a strong password" required>
+                    </div>
+                    {% endif %}
+
+                    <button type="submit" class="btn-premium">Verify & Continue</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

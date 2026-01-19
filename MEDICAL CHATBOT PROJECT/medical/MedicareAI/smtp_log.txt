@@ -1,0 +1,67 @@
+OTP sent successfully to unique_tester@example.com
+OTP sent successfully to bharathgandham563@gmail.com
+Failed to send email to bharathgandham563@gmail.com: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1081)
+Failed to send email to bharathgandham563@gmail.com: [WinError 10053] An established connection was aborted by the software in your host machine
+Failed to send email to bharathgandham563@gmail.com: [WinError 10053] An established connection was aborted by the software in your host machine
+Failed to send email to bharathgandham563@gmail.com: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1081)
+Failed to send email to bharathgandham563@gmail.com: Connection unexpectedly closed: [WinError 10053] An established connection was aborted by the software in your host machine
+OTP sent successfully to bharathgandham563@gmail.com
+OTP sent successfully to bharathgandham563@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to test@example.com
+OTP sent successfully to test@example.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+Failed to send email to suvarchalagandham3@gmail.com: [Errno 11001] getaddrinfo failed
+Failed to send email to suvarchalagandham3@gmail.com: [Errno 11001] getaddrinfo failed
+Failed to send email to bharathgandham563@gmail.com: [Errno 11001] getaddrinfo failed
+Failed to send email to bharathgandham563@gmail.com: [Errno 11001] getaddrinfo failed
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+OTP sent successfully to suvarchalagandham3@gmail.com
+Failed to send email to suvarchalagandham3@gmail.com: (535, b'5.7.8 Username and Password not accepted. For more information, go to\n5.7.8  https://support.google.com/mail/?p=BadCredentials d2e1a72fcca58-81fa10bdebcsm1552759b3a.17 - gsmtp')
+Failed to send email to suvarchalagandham3@gmail.com: (535, b'5.7.8 Username and Password not accepted. For more information, go to\n5.7.8  https://support.google.com/mail/?p=BadCredentials d2e1a72fcca58-81fa1278056sm1555340b3a.34 - gsmtp')
+Failed to send email to suvarchalagandham3@gmail.com: (535, b'5.7.8 Username and Password not accepted. For more information, go to\n5.7.8  https://support.google.com/mail/?p=BadCredentials d9443c01a7336-2a71941c200sm10777795ad.95 - gsmtp')
+Failed to send email to suvarchalagandham3@gmail.com: (535, b'5.7.8 Username and Password not accepted. For more information, go to\n5.7.8  https://support.google.com/mail/?p=BadCredentials 98e67ed59e1d1-352678af465sm4005960a91.11 - gsmtp')
+Failed to send email to suvarchalagandham3@gmail.com: (535, b'5.7.8 Username and Password not accepted. For more information, go to\n5.7.8  https://support.google.com/mail/?p=BadCredentials 98e67ed59e1d1-35273278b04sm603841a91.0 - gsmtp')
+Failed to send email to suvarchalagandham3@gmail.com: (535, b'5.7.8 Username and Password not accepted. For more information, go to\n5.7.8  https://support.google.com/mail/?p=BadCredentials 98e67ed59e1d1-35274574938sm528291a91.12 - gsmtp')
+Failed to send email to suvarchalagandham3@gmail.com: (535, b'5.7.8 Username and Password not accepted. For more information, go to\n5.7.8  https://support.google.com/mail/?p=BadCredentials 41be03b00d2f7-c5edf32d175sm1513159a12.23 - gsmtp')
+Failed to send email to suvarchalagandham3@gmail.com: (535, b'5.7.8 Username and Password not accepted. For more information, go to\n5.7.8  https://support.google.com/mail/?p=BadCredentials d2e1a72fcca58-81fa10bcf66sm1559982b3a.18 - gsmtp')
+Failed to send email to suvarchalagandham3@gmail.com: Connection unexpectedly closed
+Failed to send email to suvarchalagandham3@gmail.com: Connection unexpectedly closed
+Failed to send email to suvarchalagandham3@gmail.com: Connection unexpectedly closed: [WinError 10060] A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond
+Failed to send email to suvarchalagandham3@gmail.com: Connection unexpectedly closed: [WinError 10060] A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond
+Failed to send email to suvarchalagandham3@gmail.com: Connection unexpectedly closed: [WinError 10060] A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond
+Failed to send email to suvarchalagandham3@gmail.com: Connection unexpectedly closed: [WinError 10060] A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond
+Failed to send email to suvarchalagandham3@gmail.com: Connection unexpectedly closed: [WinError 10060] A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond
+Failed to send email to testuser_diet@example.com: (535, b'5.7.8 Username and Password not accepted. For more information, go to\n5.7.8  https://support.google.com/mail/?p=BadCredentials d9443c01a7336-2a7190ca9d6sm10307135ad.25 - gsmtp')
+Failed to send email to test@example.com: (535, b'5.7.8 Username and Password not accepted. For more information, go to\n5.7.8  https://support.google.com/mail/?p=BadCredentials d9443c01a7336-2a7193dd523sm27067075ad.62 - gsmtp')

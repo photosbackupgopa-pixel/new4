@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Diet Plan - Medicare AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .diet-grid {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 25px;
+            height: calc(100vh - 140px);
+        }
+
+        .history-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .question-card {
+            padding: 35px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.7) 100%);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        .premium-input-group {
+            position: relative;
+        }
+
+        .premium-input-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-color);
+            font-size: 0.95rem;
+        }
+
+        .premium-input-group label i {
+            color: var(--primary-color);
+            font-size: 1.1rem;
+        }
+
+        .premium-input-group input,
+        .premium-input-group select,
+        .premium-input-group textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            background: white;
+            box-sizing: border-box;
+        }
+
+        .premium-input-group input:focus,
+        .premium-input-group select:focus,
+        .premium-input-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 400px;
+        }
+
+        .diet-chat-box {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 18px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .history-item {
+            padding: 16px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.5) 100%);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .history-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary-color);
+            transform: scaleY(0);
+            transition: transform 0.3s;
+        }
+
+        .history-item:hover {
+            background: white;
+            border-color: var(--primary-color);
+            transform: translateX(8px);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.15);
+        }
+
+        .history-item:hover::before {
+            transform: scaleY(1);
+        }
+
+        .history-item.active {
+            background: white;
+            border-color: var(--primary-color);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.2);
+        }
+
+        .history-item.active::before {
+            transform: scaleY(1);
+        }
+
+        .history-item h4 {
+            margin: 0 0 6px 0;
+            font-size: 0.95rem;
+            color: var(--text-color);
+            font-weight: 600;
+        }
+
+        .history-item p {
+            margin: 0;
+            font-size: 0.8rem;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .history-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding: 0 5px;
+        }
+
+        .history-header h3 {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #94a3b8;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+            opacity: 0.5;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message {
+            animation: fadeIn 0.3s ease;
+        }
+
+        @media (max-width: 992px) {
+            .diet-grid {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: span 1;
+            }
+
+            .history-panel {
+                max-height: 300px;
+            }
+        }
+    </style>
+</head>
+
+<body class="gradient-bg">
+    <header>
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <a href="/" class="logo">Medicare AI</a>
+        </div>
+        <nav>
+            <a href="{{ url_for('chat') }}">Health Chat</a>
+            <a href="{{ url_for('upload_page') }}">Prescription AI</a>
+            <a href="{{ url_for('bmi_calculator') }}">BMI Calculator</a>
+            <a href="{{ url_for('diet_plan') }}" class="active">Diet Plan</a>
+            <a href="{{ url_for('profile') }}" class="icon-btn" title="Profile"><i class="fas fa-user"></i></a>
+            <a href="{{ url_for('logout') }}" class="icon-btn" title="Logout"><i class="fas fa-sign-out-alt"></i></a>
+        </nav>
+    </header>
+
+    <div class="main-wrapper">
+        <div class="container" style="max-width: 1400px;">
+            <div style="text-align: center; margin-bottom: 35px;">
+                <h1 class="premium-header" style="font-size: 2.5rem; margin-bottom: 10px;">
+                    <i class="fas fa-leaf" style="color: #10b981; margin-right: 10px;"></i>
+                    Personalized Diet AI
+                </h1>
+                <p style="color: #64748b; font-size: 1.1rem;">Answer 6 simple questions to get your custom nutritional
+                    roadmap.</p>
+            </div>
+
+            <div class="diet-grid">
+                <!-- Left: History Panel -->
+                <div class="history-panel">
+                    <div class="history-header">
+                        <h3>
+                            <i class="fas fa-history" style="color: var(--primary-color);"></i>
+                            Plan History
+                        </h3>
+                    </div>
+                    <div id="planHistoryList">
+                        <!-- History items will be loaded here -->
+                        <div class="empty-state">
+                            <i class="fas fa-leaf"></i>
+                            <p>No plans yet</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Main Content -->
+                <div class="main-content">
+                    <!-- Form Card -->
+                    <div class="glass-card question-card" id="dietFormContainer">
+                        <h2 style="margin: 0 0 25px 0; font-size: 1.4rem; color: var(--text-color);">
+                            <i class="fas fa-clipboard-list"
+                                style="color: var(--primary-color); margin-right: 8px;"></i>
+                            Your Health Profile
+                        </h2>
+                        <div class="form-grid">
+                            <div class="premium-input-group">
+                                <label><i class="fas fa-birthday-cake"></i> Age</label>
+                                <input type="number" id="age" placeholder="e.g. 25">
+                            </div>
+                            <div class="premium-input-group">
+                                <label><i class="fas fa-weight"></i> Weight (kg)</label>
+                                <input type="number" id="weight" placeholder="e.g. 70">
+                            </div>
+                            <div class="premium-input-group">
+                                <label><i class="fas fa-ruler-vertical"></i> Height (cm)</label>
+                                <input type="number" id="height" placeholder="e.g. 175">
+                            </div>
+                            <div class="premium-input-group">
+                                <label><i class="fas fa-bullseye"></i> Your Goal</label>
+                                <select id="goal">
+                                    <option value="Weight loss">Weight loss</option>
+                                    <option value="Weight gain">Weight gain</option>
+                                    <option value="Muscle gain">Muscle gain</option>
+                                </select>
+                            </div>
+                            <div class="premium-input-group">
+                                <label><i class="fas fa-utensils"></i> Diet Preference</label>
+                                <select id="dietary_preference">
+                                    <option value="Veg">Vegetarian</option>
+                                    <option value="Non-veg">Non-Vegetarian</option>
+                                </select>
+                            </div>
+                            <div class="premium-input-group full-width">
+                                <label><i class="fas fa-notes-medical"></i> Health Issues (if any)</label>
+                                <textarea id="health_issues" placeholder="e.g. Diabetes, Hypertension, Allergies..."
+                                    style="min-height: 100px;"></textarea>
+                            </div>
+                        </div>
+                        <button class="btn-premium" onclick="generateDietPlan()"
+                            style="width: 100%; margin-top: 25px; padding: 16px; font-size: 1.05rem;">
+                            <i class="fas fa-magic" style="margin-right: 8px;"></i> Generate My Diet Plan
+                        </button>
+                    </div>
+
+                    <!-- Chat/Result Section -->
+                    <div class="glass-card chat-container" id="chatContainer" style="display: none;">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding: 0 5px;">
+                            <h3 id="chatTitle" style="margin: 0; display: flex; align-items: center; gap: 10px;">
+                                <i class="fas fa-utensils" style="color: var(--primary-color);"></i>
+                                Your Diet Plan
+                            </h3>
+                            <button class="icon-btn" onclick="resetForm()" title="New Plan">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                        <div class="diet-chat-box" id="dietChatBox">
+                            <!-- Messages will appear here -->
+                        </div>
+                        <div class="chat-input-wrapper">
+                            <input type="text" id="chatInput" placeholder="Ask follow-up questions about your plan..."
+                                onkeypress="if(event.key === 'Enter') sendFollowUp()">
+                            <button onclick="sendFollowUp()" class="btn-premium"
+                                style="width: 44px; height: 44px; padding: 0; border-radius: 12px;">
+                                <i class="fas fa-paper-plane" style="margin: 0;"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentDietPlanId = null;
+
+        // Load history on startup
+        window.onload = function() {
+            loadDietHistory();
+            populateFromBMI();
+        };
+
+        function populateFromBMI() {
+            // Check if values were passed from BMI calculator
+            const weight = sessionStorage.getItem('bmi_weight');
+            const height = sessionStorage.getItem('bmi_height');
+            const goal = sessionStorage.getItem('bmi_goal');
+
+            if (weight) {
+                document.getElementById('weight').value = weight;
+            }
+            if (height) {
+                document.getElementById('height').value = height;
+            }
+            if (goal) {
+                document.getElementById('goal').value = goal;
+            }
+
+            // Clear sessionStorage after using
+            sessionStorage.removeItem('bmi_weight');
+            sessionStorage.removeItem('bmi_height');
+            sessionStorage.removeItem('bmi_goal');
+        }
+
+        async function loadDietHistory() {
+            try {
+                const response = await fetch('/api/diet_plans');
+                const dietPlans = await response.json();
+                const historyList = document.getElementById('planHistoryList');
+
+                if (dietPlans.length > 0) {
+                    historyList.innerHTML = '';
+                    dietPlans.forEach(plan => {
+                        const date = new Date(plan.created_at).toLocaleDateString();
+                        const div = document.createElement('div');
+                        div.className = `history-item ${currentDietPlanId === plan.id ? 'active' : ''}`;
+                        div.onclick = () => loadPlan(plan.id);
+                        div.innerHTML = `
+                            <h4><i class="fas fa-apple-alt" style="color: #10b981; margin-right: 6px;"></i>${plan.title}</h4>
+                            <p><i class="far fa-calendar-alt"></i> ${date}</p>
+                        `;
+                        historyList.appendChild(div);
+                    });
+                } else {
+                    historyList.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-leaf"></i>
+                            <p>No plans yet</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error("Error loading history:", error);
+            }
+        }
+
+        async function generateDietPlan() {
+            const data = {
+                age: document.getElementById('age').value,
+                weight: document.getElementById('weight').value,
+                height: document.getElementById('height').value,
+                goal: document.getElementById('goal').value,
+                dietary_preference: document.getElementById('dietary_preference').value,
+                health_issues: document.getElementById('health_issues').value
+            };
+
+            if (!data.age || !data.weight || !data.height) {
+                alert("Please fill in basic physical details (Age, Weight, Height).");
+                return;
+            }
+
+            // Show chat container, hide form
+            document.getElementById('dietFormContainer').style.display = 'none';
+            document.getElementById('chatContainer').style.display = 'flex';
+
+            addMessage("🔄 Generating your personalized diet plan... Please wait.", 'bot');
+
+            try {
+                const response = await fetch('/api/diet', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+
+                if (result.error) {
+                    addMessage("❌ Error: " + result.error, 'bot');
+                } else {
+                    currentDietPlanId = result.diet_plan_id;
+                    document.getElementById('dietChatBox').innerHTML = ''; // Clear loading message
+                    addMessage(result.response, 'bot');
+                    loadDietHistory();
+                }
+            } catch (error) {
+                addMessage("❌ Failed to connect to AI server.", 'bot');
+            }
+        }
+
+        async function sendFollowUp() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message || !currentDietPlanId) return;
+
+            addMessage(message, 'user');
+            input.value = '';
+
+            try {
+                const response = await fetch('/api/diet', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message, diet_plan_id: currentDietPlanId })
+                });
+                const result = await response.json();
+                addMessage(result.response, 'bot');
+            } catch (error) {
+                addMessage("❌ Failed to send message.", 'bot');
+            }
+        }
+
+        async function loadPlan(dietPlanId) {
+            currentDietPlanId = dietPlanId;
+            document.getElementById('dietFormContainer').style.display = 'none';
+            document.getElementById('chatContainer').style.display = 'flex';
+            document.getElementById('dietChatBox').innerHTML = '<div style="text-align: center; padding: 40px; color: #64748b;"><i class="fas fa-spinner fa-spin" style="font-size: 2rem;"></i><p>Loading plan...</p></div>';
+
+            try {
+                const response = await fetch(`/api/diet_plans/${dietPlanId}`);
+                const data = await response.json();
+
+                document.getElementById('dietChatBox').innerHTML = '';
+                data.messages.forEach(msg => {
+                    addMessage(msg.content, msg.role === 'user' ? 'user' : 'bot');
+                });
+
+                // Highlight active in history
+                document.querySelectorAll('.history-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                event.currentTarget.classList.add('active');
+            } catch (error) {
+                console.error("Error loading plan:", error);
+                addMessage("❌ Failed to load diet plan.", 'bot');
+            }
+        }
+
+        function resetForm() {
+            currentDietPlanId = null;
+            document.getElementById('dietFormContainer').style.display = 'block';
+            document.getElementById('chatContainer').style.display = 'none';
+            document.getElementById('dietChatBox').innerHTML = '';
+            document.querySelectorAll('.history-item').forEach(item => item.classList.remove('active'));
+        }
+
+        function addMessage(text, role) {
+            const chatBox = document.getElementById('dietChatBox');
+            const div = document.createElement('div');
+            div.className = `message ${role}-message`;
+            div.style.marginBottom = '15px';
+            div.style.padding = '14px 18px';
+            div.style.borderRadius = '16px';
+            div.style.maxWidth = '85%';
+            div.style.lineHeight = '1.6';
+
+            if (role === 'user') {
+                div.style.marginLeft = 'auto';
+                div.style.background = 'linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%)';
+                div.style.color = 'white';
+                div.style.borderBottomRightRadius = '4px';
+            } else {
+                div.style.marginRight = 'auto';
+                div.style.background = 'white';
+                div.style.border = '1px solid #e2e8f0';
+                div.style.whiteSpace = 'pre-wrap';
+                div.style.borderBottomLeftRadius = '4px';
+            }
+
+            div.innerText = text;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+    </script>
+</body>
+
+</html>

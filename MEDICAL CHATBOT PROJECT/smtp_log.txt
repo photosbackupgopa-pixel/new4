@@ -1,0 +1,3 @@
+Failed to send email to gopagagankumar@gmail.com: (535, b'5.7.8 Username and Password not accepted. For more information, go to\n5.7.8  https://support.google.com/mail/?p=BadCredentials d2e1a72fcca58-81fa1291facsm9998423b3a.57 - gsmtp')
+Failed to send email to gopagagankumar@gmail.com: (535, b'5.7.8 Username and Password not accepted. For more information, go to\n5.7.8  https://support.google.com/mail/?p=BadCredentials d2e1a72fcca58-81fa10e8059sm10004262b3a.30 - gsmtp')
+Failed to send email to gopagagankumar@gmail.com: (535, b'5.7.8 Username and Password not accepted. For more information, go to\n5.7.8  https://support.google.com/mail/?p=BadCredentials d9443c01a7336-2a719415f0asm48410825ad.89 - gsmtp')

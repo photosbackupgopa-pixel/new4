@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Medicare AI - Create Account</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+</head>
+
+<body class="gradient-bg">
+    <header>
+        <a href="/" class="logo">Medicare AI</a>
+    </header>
+
+    <div class="main-wrapper">
+        <div class="container" style="display: flex; align-items: center; justify-content: center;">
+            <div class="auth-form glass-card">
+                <div style="margin-bottom: 30px;">
+                    <i class="fas fa-user-plus"
+                        style="font-size: 2.5rem; color: var(--primary-color); margin-bottom: 15px;"></i>
+                    <h2 class="premium-header">Create Account</h2>
+                    <p style="color: #64748b;">Join us for a safer healthcare experience</p>
+                </div>
+
+                {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                <div
+                    style="background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 12px; margin-bottom: 20px; font-size: 0.9rem;">
+                    <i class="fas fa-exclamation-circle"></i> {{ messages[0] }}
+                </div>
+                {% endif %}
+                {% endwith %}
+
+                <form action="{{ url_for('register') }}" method="POST">
+                    <input type="email" name="email" placeholder="Enter your email address" required>
+                    <button type="submit" class="btn-premium">Send Verification Code</button>
+                </form>
+
+                <div style="margin-top: 25px;">
+                    <a href="{{ url_for('login') }}"
+                        style="color: var(--primary-color); text-decoration: none; font-weight: 600; font-size: 0.9rem;">Already
+                        have an account? Sign In</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
